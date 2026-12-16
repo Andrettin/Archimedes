@@ -74,7 +74,7 @@ public:
 	virtual std::string get_assignment_string(const size_t indent, const bool single_line) const override
 	{
 		if (this->conditions.size() == 1) {
-			return this->conditions.front()->get_string(indent);
+			return this->conditions.front()->get_string(indent, single_line);
 		}
 
 		std::string str = std::format("One of:{}", single_line ? " " : "\n");
