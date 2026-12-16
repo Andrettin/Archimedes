@@ -24,7 +24,7 @@ public:
 	template <typename main_condition_type>
 	static std::unique_ptr<const condition_base<scope_type, context_type>> from_gsml_scope(const gsml_data &scope);
 
-	static std::string get_conditions_string(const std::vector<std::unique_ptr<const condition_base<scope_type, context_type>>> &conditions, const size_t indent)
+	static std::string get_conditions_string(const std::vector<std::unique_ptr<const condition_base<scope_type, context_type>>> &conditions, const size_t indent, const bool single_line)
 	{
 		std::string conditions_string;
 		bool first = true;
@@ -33,7 +33,7 @@ public:
 				continue;
 			}
 
-			const std::string condition_string = condition->get_string(indent);
+			const std::string condition_string = condition->get_string(indent, single_line);
 			if (condition_string.empty()) {
 				continue;
 			}
@@ -41,10 +41,14 @@ public:
 			if (first) {
 				first = false;
 			} else {
-				conditions_string += "\n";
+				if (single_line) {
+					conditions_string += ", ";
+				} else {
+					conditions_string += "\n";
+				}
 			}
 
-			if (indent > 0) {
+			if (indent > 0 && !single_line) {
 				conditions_string += std::string(indent, '\t');
 			}
 
@@ -150,11 +154,11 @@ public:
 		return this->check_equality(scope, ctx) || this->check_greater_than(scope, ctx);
 	}
 
-	std::string get_string(const size_t indent) const
+	std::string get_string(const size_t indent = 0, const bool single_line = false) const
 	{
 		switch (this->condition_operator) {
 			case gsml_operator::assignment:
-				return this->get_assignment_string(indent);
+				return this->get_assignment_string(indent, single_line);
 			case gsml_operator::equality:
 				return this->get_equality_string();
 			case gsml_operator::inequality:
@@ -168,11 +172,23 @@ public:
 			case gsml_operator::greater_than_or_equality:
 				return this->get_greater_than_or_equality_string();
 			default:
-				throw std::runtime_error("Invalid condition operator: \"" + std::to_string(static_cast<int>(this->condition_operator)) + "\".");
+				throw std::runtime_error(std::format("Invalid condition operator: \"{}\".", std::to_underlying(this->condition_operator)));
 		}
 	}
 
-	virtual std::string get_assignment_string(const size_t indent) const = 0;
+	virtual std::string get_assignment_string(const size_t indent) const
+	{
+		Q_UNUSED(indent);
+
+		throw std::runtime_error(std::format("The assignment operator is not supported for \"{}\" conditions.", this->get_class_identifier()));
+	}
+
+	virtual std::string get_assignment_string(const size_t indent, const bool single_line) const
+	{
+		Q_UNUSED(single_line);
+
+		return this->get_assignment_string(indent);
+	}
 
 	virtual std::string get_equality_string() const
 	{

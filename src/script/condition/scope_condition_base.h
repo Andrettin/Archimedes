@@ -42,10 +42,10 @@ public:
 
 	virtual std::string get_scope_name() const = 0;
 
-	virtual std::string get_assignment_string(const size_t indent) const override final
+	virtual std::string get_assignment_string(const size_t indent, const bool single_line) const override final
 	{
-		std::string str = this->get_scope_name() + ":\n";
-		str += this->conditions.get_conditions_string(indent + 1);
+		std::string str = std::format("{}:{}", this->get_scope_name(), single_line ? " " : "\n");
+		str += this->conditions.get_conditions_string(indent + 1, single_line);
 		return str;
 	}
 

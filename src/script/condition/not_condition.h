@@ -77,10 +77,14 @@ public:
 		return this->check_internal(scope, ctx);
 	}
 
-	virtual std::string get_assignment_string(const size_t indent) const override
+	virtual std::string get_assignment_string(const size_t indent, const bool single_line) const override
 	{
-		std::string str = "None of:\n";
-		str += condition_base<scope_type, context_type>::get_conditions_string(this->conditions, indent + 1);
+		if (this->conditions.size() == 1) {
+			return std::format("Not {}", this->conditions.front()->get_string(indent, single_line));
+		}
+
+		std::string str = std::format("None of:{}", single_line ? " " : "\n");
+		str += condition_base<scope_type, context_type>::get_conditions_string(this->conditions, indent + 1, single_line);
 		return str;
 	}
 

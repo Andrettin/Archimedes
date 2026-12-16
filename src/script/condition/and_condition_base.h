@@ -85,24 +85,24 @@ public:
 		return this->check_internal(scope, ctx);
 	}
 
-	virtual std::string get_assignment_string(const size_t indent) const override
+	virtual std::string get_assignment_string(const size_t indent, const bool single_line) const override
 	{
 		if (this->conditions.empty()) {
 			return std::string();
 		}
 
 		if (this->conditions.size() == 1) {
-			return this->conditions.front()->get_string(indent);
+			return this->conditions.front()->get_string(indent, single_line);
 		}
 
-		std::string str = "All of:\n";
-		str += this->get_conditions_string(indent + 1);
+		std::string str = std::format("All of:{}", single_line ? " " : "\n");
+		str += this->get_conditions_string(indent + 1, single_line);
 		return str;
 	}
 
-	std::string get_conditions_string(const size_t indent) const
+	std::string get_conditions_string(const size_t indent = 0, const bool single_line = false) const
 	{
-		return condition_base<scope_type, context_type>::get_conditions_string(this->conditions, indent);
+		return condition_base<scope_type, context_type>::get_conditions_string(this->conditions, indent, single_line);
 	}
 
 	void add_condition(std::unique_ptr<const condition_base<scope_type, context_type>> &&condition)
