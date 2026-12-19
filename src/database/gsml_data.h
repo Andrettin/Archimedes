@@ -17,6 +17,11 @@ class fractional_int;
 using centesimal_int = fractional_int<2>;
 using decimillesimal_int = fractional_int<4>;
 
+namespace string {
+	template <typename enum_type>
+	enum_type to_enum(const std::string &str);
+}
+
 //grand strategy markup language data
 class gsml_data final
 {
@@ -87,7 +92,7 @@ public:
 		if constexpr (std::is_base_of_v<data_type_base, std::remove_const_t<std::remove_pointer_t<key_type>>>) {
 			return std::remove_const_t<std::remove_pointer_t<key_type>>::get(key_str);
 		} else if constexpr (std::is_enum_v<key_type>) {
-			return magic_enum::enum_cast<key_type>(key_str).value();
+			return string::to_enum<key_type>(key_str);
 		} else if constexpr (std::is_same_v<key_type, int>) {
 			return std::stoi(key_str);
 		} else if constexpr (std::is_same_v<key_type, int64_t>) {
@@ -236,20 +241,26 @@ public:
 	template <typename set_type>
 	void to_set(set_type &set) const
 	{
-		using data_type = std::remove_const_t<std::remove_pointer_t<typename set_type::value_type>>;
-
-		for (const std::string &value : values) {
-			set.insert(data_type::get(value));
+		for (const std::string &value : this->get_values()) {
+			if constexpr (std::is_enum_v<typename set_type::value_type>) {
+				set.insert(string::to_enum<typename set_type::value_type>(value));
+			} else {
+				using data_type = std::remove_const_t<std::remove_pointer_t<typename set_type::value_type>>;
+				set.insert(data_type::get(value));
+			}
 		}
 	}
 
 	template <typename vector_type>
 	void to_vector(vector_type &vector) const
 	{
-		using data_type = std::remove_const_t<std::remove_pointer_t<typename vector_type::value_type>>;
-
-		for (const std::string &value : values) {
-			vector.push_back(data_type::get(value));
+		for (const std::string &value : this->get_values()) {
+			if constexpr (std::is_enum_v<typename vector_type::value_type>) {
+				vector.push_back(string::to_enum<typename vector_type::value_type>(value));
+			} else {
+				using data_type = std::remove_const_t<std::remove_pointer_t<typename vector_type::value_type>>;
+				vector.push_back(data_type::get(value));
+			}
 		}
 	}
 
@@ -266,7 +277,7 @@ public:
 			if constexpr (std::is_base_of_v<data_type_base, std::remove_const_t<std::remove_pointer_t<typename map_type::mapped_type>>>) {
 				value = std::remove_const_t<std::remove_pointer_t<typename map_type::mapped_type>>::get(value_str);
 			} else if constexpr (std::is_enum_v<typename map_type::mapped_type>) {
-				value = magic_enum::enum_cast<typename map_type::mapped_type>(value_str).value();
+				value = string::to_enum<typename map_type::mapped_type>(value_str);
 			} else if constexpr (std::is_same_v<typename map_type::mapped_type, int>) {
 				value = std::stoi(value_str);
 			} else if constexpr (std::is_same_v<typename map_type::mapped_type, int64_t>) {
