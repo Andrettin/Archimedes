@@ -37,7 +37,7 @@ void calendar::process_gsml_scope(const gsml_data &scope)
 			this->month_names[string::to_enum<month>(key)] = value;
 		});
 	} else {
-		data_entry::process_gsml_scope(scope);
+		named_data_entry::process_gsml_scope(scope);
 	}
 }
 

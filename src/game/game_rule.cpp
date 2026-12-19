@@ -2,6 +2,7 @@
 
 #include "game/game_rule.h"
 
+#include "database/gsml_data.h"
 #include "game/game_rule_group.h"
 
 namespace archimedes {
@@ -18,7 +19,7 @@ void game_rule::process_gsml_scope(const gsml_data &scope)
 			rule->requiring_rules.push_back(this);
 		}
 	} else {
-		data_entry::process_gsml_scope(scope);
+		named_data_entry::process_gsml_scope(scope);
 	}
 }
 

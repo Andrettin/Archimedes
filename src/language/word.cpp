@@ -112,7 +112,7 @@ void word::process_gsml_scope(const gsml_data &scope)
 			this->add_compound_element(other_word);
 		}
 	} else {
-		data_entry::process_gsml_scope(scope);
+		named_data_entry::process_gsml_scope(scope);
 	}
 }
 
