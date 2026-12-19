@@ -105,9 +105,7 @@ void word::process_gsml_scope(const gsml_data &scope)
 	if (tag == "noun_inflections") {
 		word::process_noun_inflection_scope(this->noun_inflections, scope);
 	} else if (tag == "meaning_words") {
-		for (const std::string &value : values) {
-			this->meaning_words.push_back(word::get(value));
-		}
+		scope.to_vector(this->meaning_words);
 	} else if (tag == "compound_elements") {
 		for (const std::string &value : values) {
 			word *other_word = word::get(value);
