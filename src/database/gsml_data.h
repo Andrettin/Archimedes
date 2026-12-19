@@ -25,6 +25,18 @@ public:
 	static gsml_data from_size(const QSize &point, const std::string &tag = std::string());
 	static gsml_data from_rect(const QRect &rect, const std::string &tag = std::string());
 
+	template <typename container_type>
+	static gsml_data from_container(const container_type &container, std::string &&tag)
+	{
+		using data_type = std::remove_const_t<std::remove_pointer_t<typename container_type::value_type>>;
+
+		gsml_data data(std::move(tag));
+		for (const data_type *value : container) {
+			data.add_value(value->get_identifier());
+		}
+		return data;
+	}
+
 	template <typename map_type>
 	static gsml_data from_map(const map_type &map, std::string &&tag)
 	{
@@ -220,6 +232,26 @@ public:
 	QSize to_size() const;
 	geocoordinate to_geocoordinate() const;
 	QRect to_rect() const;
+
+	template <typename set_type>
+	void to_set(set_type &set) const
+	{
+		using data_type = std::remove_const_t<std::remove_pointer_t<typename set_type::value_type>>;
+
+		for (const std::string &value : values) {
+			set.insert(data_type::get(value));
+		}
+	}
+
+	template <typename vector_type>
+	void to_vector(vector_type &vector) const
+	{
+		using data_type = std::remove_const_t<std::remove_pointer_t<typename vector_type::value_type>>;
+
+		for (const std::string &value : values) {
+			vector.push_back(data_type::get(value));
+		}
+	}
 
 	template <typename map_type>
 	void to_map(map_type &map) const
