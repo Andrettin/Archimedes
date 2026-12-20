@@ -93,7 +93,7 @@ inline QVariantList to_int_qvariant_list(const T &map, const bool ignore_zero_va
 		QVariantMap qvariant_map;
 
 		qvariant_map["key"] = qvariant::from_value<typename T::key_type>(key);
-		qvariant_map["value"] = qvariant::from_value<typename T::mapped_type>(value_int);
+		qvariant_map["value"] = qvariant::from_value<int>(value_int);
 
 		qvariant_list.push_back(std::move(qvariant_map));
 	}
