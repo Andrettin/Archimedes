@@ -80,6 +80,28 @@ inline QVariantList to_qvariant_list(const T &map)
 }
 
 template <typename T>
+inline QVariantList to_int_qvariant_list(const T &map, const bool ignore_zero_values)
+{
+	QVariantList qvariant_list;
+
+	for (const auto &[key, value] : map) {
+		const int value_int = value.to_int();
+		if (ignore_zero_values && value_int == 0) {
+			continue;
+		}
+
+		QVariantMap qvariant_map;
+
+		qvariant_map["key"] = qvariant::from_value<typename T::key_type>(key);
+		qvariant_map["value"] = qvariant::from_value<typename T::mapped_type>(value_int);
+
+		qvariant_list.push_back(std::move(qvariant_map));
+	}
+
+	return qvariant_list;
+}
+
+template <typename T>
 inline QVariantList to_value_sorted_qvariant_list(const T &map)
 {
 	QVariantList qvariant_list = map::to_qvariant_list(map);
