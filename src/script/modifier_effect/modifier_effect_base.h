@@ -67,27 +67,32 @@ public:
 
 	virtual std::string get_base_string(const scope_type *scope) const = 0;
 
-	virtual std::string get_string(const scope_type *scope, const decimillesimal_int &multiplier, const size_t indent, const bool ignore_decimals, const std::string &separator) const
+	virtual std::string get_value_string(const scope_type *scope, const decimillesimal_int &value, const size_t indent, const bool ignore_decimals, const std::string &separator) const
 	{
 		Q_UNUSED(indent);
 		Q_UNUSED(separator);
 
-		const std::string number_str = this->get_number_string(multiplier, ignore_decimals);
-		const QColor &number_color = this->is_negative(multiplier) ? ui_defines_base::get()->get_red_text_color() : ui_defines_base::get()->get_green_text_color();
+		const std::string number_str = this->get_number_string(value, ignore_decimals);
+		const QColor &number_color = this->is_negative(value) ? ui_defines_base::get()->get_red_text_color() : ui_defines_base::get()->get_green_text_color();
 		const std::string colored_number_str = string::colored(number_str + (this->is_percent() ? "%" : ""), number_color);
 
 		return std::format("{}: {}", this->get_base_string(scope), colored_number_str);
 	}
 
-	virtual std::string get_number_string(const decimillesimal_int &multiplier, const bool ignore_decimals) const
+	virtual std::string get_string(const scope_type *scope, const decimillesimal_int &multiplier, const size_t indent, const bool ignore_decimals, const std::string &separator) const
 	{
-		const decimillesimal_int value = this->get_multiplied_value(multiplier);
+		const decimillesimal_int multiplied_value = this->get_multiplied_value(multiplier);
+		return this->get_value_string(scope, multiplied_value, indent, ignore_decimals, separator);
+	}
+
+	virtual std::string get_number_string(const decimillesimal_int &value, const bool ignore_decimals) const
+	{
 		return ignore_decimals && !this->are_decimals_relevant() ? number::to_signed_string(value.to_int()) : value.to_signed_string();
 	}
 
-	virtual bool is_negative(const decimillesimal_int &multiplier) const
+	virtual bool is_negative(const decimillesimal_int &value) const
 	{
-		return (this->value * multiplier) < 0;
+		return value < 0;
 	}
 
 	virtual bool is_percent() const
@@ -105,6 +110,11 @@ public:
 	virtual bool are_decimals_relevant() const
 	{
 		return false;
+	}
+
+	virtual bool is_mergeable() const
+	{
+		return true;
 	}
 
 protected:
