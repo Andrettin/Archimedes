@@ -62,6 +62,16 @@ return_type intersected(const std::vector<T> &vector, const std::vector<T> &othe
 	return result;
 }
 
+template <typename T, typename return_type = std::vector<T>>
+return_type symmetric_difference(const std::vector<T> &vector, const std::vector<T> &other_vector)
+{
+	return_type result;
+
+	std::set_symmetric_difference(vector.begin(), vector.end(), other_vector.begin(), other_vector.end(), std::back_inserter(result));
+
+	return result;
+}
+
 template <typename T>
 inline void remove(std::vector<T> &vector, const typename std::vector<T>::value_type &element )
 {
