@@ -63,11 +63,21 @@ return_type intersected(const std::vector<T> &vector, const std::vector<T> &othe
 }
 
 template <typename T, typename return_type = std::vector<T>>
-return_type symmetric_difference(const std::vector<T> &vector, const std::vector<T> &other_vector)
+return_type non_intersected(const std::vector<T> &vector, const std::vector<T> &other_vector)
 {
 	return_type result;
 
-	std::set_symmetric_difference(vector.begin(), vector.end(), other_vector.begin(), other_vector.end(), std::back_inserter(result));
+	for (const T &element : vector) {
+		if (!vector::contains(other_vector, element)) {
+			result.push_back(element);
+		}
+	}
+
+	for (const T &element : other_vector) {
+		if (!vector::contains(vector, element)) {
+			result.push_back(element);
+		}
+	}
 
 	return result;
 }
